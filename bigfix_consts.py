@@ -12,7 +12,12 @@
 # the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
-BIGFIX_SITE_TYPE_DICT = {"ExternalSite": "external", "CustomSite": "custom", "OperatorSite": "operator", "ActionSite": "action"}
+BIGFIX_SITE_TYPE_DICT = {
+    "ExternalSite": "external",
+    "CustomSite": "custom",
+    "OperatorSite": "operator",
+    "ActionSite": "action",
+}
 BIGFIX_CONNECTING_PROGRESS = "Connecting to BigFix"
 EMPTY_RESPONSE = "Empty response and no information in the header"
 CANNOT_PARSE_ERROR = "Cannot parse error details"
@@ -20,5 +25,7 @@ SUCCESSFULLY_RETRIEVED = "Successfully retrieved BigFix ID from Host Name"
 COULD_NOT_PARSE = "Could not parse reply"
 TEST_CONNECTIVITY_PASSED = "Test Connectivity Passed"
 ERROR_CODE_EXCEPTION = "Error code unavailable"
-ERROR_MSG_EXCEPTIOIN = "Unknown error occurred. Please check the asset configuration and|or action parameters."
+ERROR_MSG_EXCEPTIOIN = (
+    "Unknown error occurred. Please check the asset configuration and|or action parameters."
+)
 MAX_RESPONSE_BYTES = 5 * 1024 * 1024

@@ -120,21 +120,31 @@ class BigfixConnector(BaseConnector):
 
     def _process_xml_response(self, r, action_result):
         if "<!DOCTYPE" in r.text.upper():
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "XML document type declarations are not allowed"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "XML document type declarations are not allowed"
+                ),
+                None,
+            )
 
         # Try to parse a dict
         try:
             resp_json = xmltodict.parse(r.text)
         except Exception as e:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"Unable to parse XML response. Error: {self._get_error_message_from_exception(e)}"),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Unable to parse XML response. Error: {self._get_error_message_from_exception(e)}",
+                ),
                 None,
             )
 
         if r.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -144,9 +154,13 @@ class BigfixConnector(BaseConnector):
         if content_length:
             try:
                 if int(content_length) > consts.MAX_RESPONSE_BYTES:
-                    return action_result.set_status(phantom.APP_ERROR, "BigFix response exceeds the 5 MiB processing limit")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "BigFix response exceeds the 5 MiB processing limit"
+                    )
             except ValueError:
-                return action_result.set_status(phantom.APP_ERROR, "BigFix returned an invalid Content-Length header")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "BigFix returned an invalid Content-Length header"
+                )
 
         content = bytearray()
         try:
@@ -155,7 +169,9 @@ class BigfixConnector(BaseConnector):
                     continue
                 content.extend(chunk)
                 if len(content) > consts.MAX_RESPONSE_BYTES:
-                    return action_result.set_status(phantom.APP_ERROR, "BigFix response exceeds the 5 MiB processing limit")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "BigFix response exceeds the 5 MiB processing limit"
+                    )
         except Exception as e:
             return action_result.set_status(
                 phantom.APP_ERROR,
@@ -206,16 +222,28 @@ class BigfixConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None
+            )
 
         # Create a URL to connect to
         url = self._base_url + endpoint
 
         try:
-            r = request_func(url, data=body, auth=self._auth, verify=self._verify, headers={"Content-Type": "text/xml"}, stream=True)
+            r = request_func(
+                url,
+                data=body,
+                auth=self._auth,
+                verify=self._verify,
+                headers={"Content-Type": "text/xml"},
+                stream=True,
+            )
         except Exception as e:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {self._get_error_message_from_exception(e)}"),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Error Connecting to server. Details: {self._get_error_message_from_exception(e)}",
+                ),
                 None,
             )
 
@@ -268,8 +296,12 @@ class BigfixConnector(BaseConnector):
 
         hostname = param["hostname"]
         if '"' in hostname:
-            return action_result.set_status(phantom.APP_ERROR, "Hostname cannot contain a double quote")
-        relevance = f'id of bes computers whose (name of it as lowercase = "{hostname}" as lowercase)'
+            return action_result.set_status(
+                phantom.APP_ERROR, "Hostname cannot contain a double quote"
+            )
+        relevance = (
+            f'id of bes computers whose (name of it as lowercase = "{hostname}" as lowercase)'
+        )
         endpoint_uri = f"query?{urlparse.urlencode({'relevance': relevance})}"
         self.debug_print("Making rest call")
         ret_val, response = self._make_rest_call(endpoint_uri, action_result, method="get")
@@ -280,9 +312,13 @@ class BigfixConnector(BaseConnector):
             summary = response["BESAPI"]["Query"]["Result"]["Answer"]
             ID = {"Answer": summary["#text"]}
             action_result.add_data(ID)
-            return action_result.set_status(phantom.APP_SUCCESS, status_message=consts.SUCCESSFULLY_RETRIEVED)
+            return action_result.set_status(
+                phantom.APP_SUCCESS, status_message=consts.SUCCESSFULLY_RETRIEVED
+            )
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, status_message=consts.COULD_NOT_PARSE)
+            return action_result.set_status(
+                phantom.APP_ERROR, status_message=consts.COULD_NOT_PARSE
+            )
 
     def _handle_list_device_groups(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -315,12 +351,16 @@ class BigfixConnector(BaseConnector):
 
         raw_site_name = str(param["site_name"])
         if raw_site_name in {".", ".."}:
-            return action_result.set_status(phantom.APP_ERROR, "Site name cannot be a dot path segment")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Site name cannot be a dot path segment"
+            )
         site_name = _quote_path_segment(raw_site_name)
         site_type = str(param["site_type"]).lower()
         valid_site_types = {"master", "custom", "external", "operator"}
         if site_type not in valid_site_types:
-            return action_result.set_status(phantom.APP_ERROR, "Site type must be master, custom, external, or operator")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Site type must be master, custom, external, or operator"
+            )
         self.debug_print("Making rest call")
         ret_val, response = self._make_rest_call(f"fixlets/{site_type}/{site_name}", action_result)
 
@@ -392,7 +432,13 @@ class BigfixConnector(BaseConnector):
 
         namespaces = {"xsi": "http://www.w3.org/2001/XMLSchema-instance"}
         root = etree.Element(
-            "BES", nsmap=namespaces, attrib={"{{{}}}noNamespaceSchemaLocation".format("http://www.w3.org/2001/XMLSchema-instance"): "BES.xsd"}
+            "BES",
+            nsmap=namespaces,
+            attrib={
+                "{{{}}}noNamespaceSchemaLocation".format(
+                    "http://www.w3.org/2001/XMLSchema-instance"
+                ): "BES.xsd"
+            },
         )
         action_node = etree.SubElement(root, "SourcedFixletAction")
         fixlet_node = etree.SubElement(action_node, "SourceFixlet")
@@ -412,7 +458,9 @@ class BigfixConnector(BaseConnector):
                     etree.SubElement(target_node, "ComputerID").text = computer.strip()
 
         self.debug_print("Making rest call")
-        ret_val, response = self._make_rest_call("actions", action_result, body=etree.tostring(root), method="post")
+        ret_val, response = self._make_rest_call(
+            "actions", action_result, body=etree.tostring(root), method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return ret_val
@@ -420,7 +468,10 @@ class BigfixConnector(BaseConnector):
         spawned_action = response.get("BESAPI", {}).get("Action")
         if not spawned_action:
             return action_result.set_status(
-                phantom.APP_ERROR, "Could not start action on BigFix. Return data:\n\n{}".format(response.replace("{", "{{").replace("}", "}}"))
+                phantom.APP_ERROR,
+                "Could not start action on BigFix. Return data:\n\n{}".format(
+                    response.replace("{", "{{").replace("}", "}}")
+                ),
             )
 
         spawned_action["Resource"] = spawned_action.pop("@Resource")
