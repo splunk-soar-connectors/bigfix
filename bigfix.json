@@ -14,9 +14,9 @@
     "utctime_updated": "2026-12-30T05:39:12.338029Z",
     "package_name": "phantom_bigfix",
     "main_module": "bigfix_connector.py",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "fips_compliant": true,
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "latest_tested_versions": [
         "On-prem, BigFix Enterprise Server v9.5.6"
     ],
@@ -861,15 +861,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "lxml",
-                "input_file": "wheels/py39/lxml-6.1.0-cp39-cp39-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl",
-                "input_file_aarch64": "wheels/py39/lxml-6.1.0-cp39-cp39-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {
