@@ -1,7 +1,7 @@
 # BigFix
 
 Publisher: Splunk <br>
-Connector Version: 2.1.1 <br>
+Connector Version: 2.1.2 <br>
 Product Vendor: IBM <br>
 Product Name: BigFix <br>
 Minimum Product Version: 7.0.0
