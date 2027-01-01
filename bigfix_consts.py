@@ -1,4 +1,4 @@
-# File: bigfix_consts.py
+# This source file is bigfix_consts.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #
